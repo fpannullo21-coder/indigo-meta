@@ -1,0 +1,57 @@
+{
+  "carte": [
+    {
+      "carta": "N's Zoroark ex",
+      "ruolo": "ATTACCANTE",
+      "perche": "Con 2 Energie Oscurità usa l'attacco di un Pokémon di N in panchina. L'abilità, una volta a turno, pesca 2 carte se ne scarti una dalla mano."
+    },
+    {
+      "carta": "N's Zekrom",
+      "ruolo": "CARTA CHIAVE",
+      "perche": "Resta in panchina e presta i suoi attacchi a Zoroark ex: 250 danni senza pagare le sue 4 Energie, oppure 70 che ignorano gli effetti sul Pokémon attivo avversario."
+    },
+    {
+      "carta": "Pecharunt ex",
+      "ruolo": "MOTORE",
+      "perche": "Una volta a turno manda in attivo un Pokémon Oscurità della panchina, per esempio uno Zoroark ex già carico, e lo avvelena. Il veleno qui è un vantaggio."
+    },
+    {
+      "carta": "Binding Mochi",
+      "ruolo": "TECH",
+      "perche": "Se il Pokémon che lo porta è avvelenato, i suoi attacchi fanno 40 danni in più all'attivo avversario: con Zekrom 290. Con Gravity Mountain Dragapult ex scende a 290 PS."
+    },
+    {
+      "carta": "N's PP Up",
+      "ruolo": "ENERGIA",
+      "perche": "4 copie: assegna un'Energia base dagli scarti a un Pokémon di N in panchina. Le Energie scartate con l'abilità di Zoroark o con Ultra Ball tornano subito in gioco."
+    },
+    {
+      "carta": "Secret Box",
+      "ruolo": "ASSO TATTICO",
+      "perche": "Scarti altre 3 carte dalla mano e cerchi un Oggetto, uno Strumento, un Aiuto e uno Stadio: per esempio N's PP Up, Binding Mochi, Black Belt's Training e Gravity Mountain."
+    }
+  ],
+  "piano": [
+    {
+      "fase": "Primi turni",
+      "testo": "Buddy-Buddy Poffin mette in panchina due N's Zorua. Budew in attivo non costa Energie e blocca gli Oggetti dell'avversario per un turno."
+    },
+    {
+      "fase": "Metà partita",
+      "testo": "N's PP Up carica Zoroark ex in panchina, Pecharunt ex lo porta in attivo avvelenato e Zoroark copia Zekrom: 250 più i 40 di Binding Mochi."
+    },
+    {
+      "fase": "Chiusura",
+      "testo": "Dopo i 250 di Zekrom quello Zoroark non può attaccare: Pecharunt fa entrare il successivo. Munkidori sposta 3 segnalini danno sull'avversario."
+    }
+  ],
+  "forza": [
+    "290 danni con 2 Energie copiando N's Zekrom",
+    "Pecharunt sceglie chi attacca ogni turno"
+  ],
+  "occhio": [
+    "Dopo i 250 di Zekrom, quello Zoroark salta un turno",
+    "Zoroark ex e Pecharunt ex valgono 2 premi"
+  ],
+  "nota": "<b>Contro Dragapult, il mazzo più giocato al day 2, 5 vittorie e un pareggio.</b> In top cut ha battuto Basic Box, due Dragapult e in finale Talonflame Dusknoir."
+}

@@ -151,6 +151,15 @@ def main():
         d = out / f"analisi-{e['tid']}"
         if list(d.glob("slide_*.png")):
             posts.append((d, f"analisi-{slug.replace('regional-', '')}"))
+    # «Il mazzo del campione» dei major appena finiti che sono solo su Limitless Labs (data/labs_majors.json)
+    for e in _json.loads((ROOT / "data" / "labs_majors.json").read_text()) if (ROOT / "data" / "labs_majors.json").exists() else []:
+        try:
+            run("run_champions.py", "--tid", "L" + e["labs"], "--cc", e.get("cc", ""), "--analysis")
+        except subprocess.CalledProcessError as err:
+            print("Mazzo del campione (Labs) saltato:", err)
+        d = out / f"analisi-L{e['labs']}"
+        if list(d.glob("slide_*.png")):
+            posts.append((d, f"analisi-{_re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', e['name']).encode('ascii', 'ignore').decode().lower()).strip('-')}"))
     # News e «carte da tenere d'occhio» preparate a mano (data/news, data/watch)
     for f in sorted((ROOT / "data" / "news").glob("*.json")):
         try:

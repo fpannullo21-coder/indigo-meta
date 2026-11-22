@@ -137,3 +137,43 @@ def load(tid: int, cache: Path, top_n: int = 8, lists: int = 8) -> Major:
         top[0].path.reverse()
     return Major(tid, name, date.group(0) if date else "", int(players.group(1).replace(",", "")) if players else 0,
                  labs.group(1) if labs else "", top)
+
+
+def _labs_json(page: str, key: str):
+    """Dati che Limitless Labs incorpora nella pagina (blocchi <script type="application/json" data-url=…>)."""
+    import json
+    for m in re.finditer(r'data-sveltekit-fetched data-url="([^"]*)"[^>]*>(.*?)</script>', page, re.S):
+        if key in H.unescape(m.group(1)):
+            return json.loads(json.loads(H.unescape(m.group(2)))["body"]).get("message")
+    return None
+
+
+def load_labs(labs_id: str, name: str, date: str, cache: Path, top_n: int = 8, lists: int = 8) -> Major:
+    """Come load(), ma solo da Limitless Labs: per i major appena finiti che limitlesstcg.com non ha ancora
+    pubblicato (es. un International la domenica sera). labs_id = «0081»."""
+    sp = get(f"{LABS}/{labs_id}/standings", cache)
+    info = _labs_json(sp, "tournament?") or {}
+    rows = _labs_json(sp, "standings?") or []
+    top = []
+    for r in rows[:top_n]:
+        nm = " ".join(w[:1].upper() + w[1:] if w.islower() and len(w) > 3 else w for w in r["name"].split())
+        p = Player(int(r["placement"]), nm, r["country"], r["deck_name"],
+                   record=f"{r['wins']}-{r['losses']}-{r['ties']}", points=str(r["points"]),
+                   opw=f"{float(r['opw']) * 100:.0f}%" if r.get("opw") else "",
+                   labs_url=f"{LABS}/{labs_id}/player/{int(r['tp_id']):04d}")
+        p.tp_id = r["tp_id"]
+        top.append(p)
+    for p in top[:lists]:
+        if rows[p.place - 1].get("decklist"):
+            p.decklist = _labs_json(get(p.labs_url + "/decklist", cache), "decklist?")
+    if top:                                               # percorso del campione nella top cut (phase 3)
+        c = top[0]
+        ms = _labs_json(get(c.labs_url, cache), "matches?") or []
+        cut = sorted((x for x in ms if x.get("phase") == 3), key=lambda x: -x["round"])
+        for i, x in enumerate(cut):
+            o = 2 if x["p1_id"] == c.tp_id else 1
+            res = "P" if not x["winner"] else ("V" if x["winner"] == c.tp_id else "S")
+            c.path.append((ROUND_NAMES.get(i + 1, f"Turno {x['round']}"), x[f"p{o}_name"], x[f"p{o}_deck_name"],
+                           res, flag(x[f"p{o}_country"])))
+        c.path.reverse()
+    return Major(0, name, date, int(info.get("players") or len(rows)), labs_id, top)

@@ -17,7 +17,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 from indigo_meta.cards import resolve_decklist
-from indigo_meta.champions import load, flag, country
+from indigo_meta.champions import load, load_labs, flag, country
 from indigo_meta.render import build_deck, render_png, num, MESI
 
 ROOT = Path(__file__).resolve().parent
@@ -40,8 +40,16 @@ def rec_dict(r: str) -> dict:
 CATEGORY = "TCG Masters"
 
 
-def build(tid: int, out_root: Path, cc: str = "", top8_only: bool = False) -> Path:
-    m = load(tid, ROOT / "cache", lists=8)
+def get_major(tid):
+    """tid numerico (limitlesstcg.com) oppure «L0081» (solo Limitless Labs, nome e data in data/labs_majors.json)."""
+    if isinstance(tid, str) and tid.startswith("L"):
+        e = next(x for x in json.loads((ROOT / "data" / "labs_majors.json").read_text()) if x["labs"] == tid[1:])
+        return load_labs(tid[1:], e["name"], e["date"], ROOT / "cache")
+    return load(int(tid), ROOT / "cache", lists=8)
+
+
+def build(tid, out_root: Path, cc: str = "", top8_only: bool = False) -> Path:
+    m = get_major(tid)
     venue = {"cc": cc, "flag": flag(cc), "country": country(cc) if cc else ""}
     c = m.top[0]
     wins = sum(1 for p in c.path if p[3] == "V")
@@ -106,11 +114,11 @@ def major_slug(name: str) -> str:
     return s.replace("regional-", "")
 
 
-def build_analysis(tid: int, out_root: Path, cc: str = "", handle: str = "@indigo.meta") -> Path | None:
+def build_analysis(tid, out_root: Path, cc: str = "", handle: str = "@indigo.meta") -> Path | None:
     """«Il mazzo del campione»: la lista che ha vinto il major spiegata carta per carta (carte chiave, piano di gioco,
     lista). Esce solo se c'è l'analisi (data/spotlight/analisi-<torneo>.json oppure Claude)."""
     from indigo_meta.spotlight import analysis, render_post
-    m = load(tid, ROOT / "cache", lists=8)
+    m = get_major(tid)
     c = m.top[0]
     if not c.decklist:
         print(f"  Analisi {m.name} saltata: lista del campione non disponibile")
@@ -167,14 +175,14 @@ def build_analysis(tid: int, out_root: Path, cc: str = "", handle: str = "@indig
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tid", type=int)
+    ap.add_argument("--tid", help="id limitlesstcg.com, oppure L0081 per un major solo su Limitless Labs")
     ap.add_argument("--season", action="store_true")
     ap.add_argument("--cc", default="", help="paese della sede, se il torneo non è in majors_ids.json")
     ap.add_argument("--analysis", action="store_true", help="«Il mazzo del campione»: analisi della lista vincente")
     ap.add_argument("--top8-only", action="store_true", help="solo copertina e top 8 (risultati a caldo)")
     a = ap.parse_args()
     known = {e["tid"]: e.get("cc", "") for e in json.loads((ROOT / "data" / "majors_ids.json").read_text())}
-    ids = [a.tid] if a.tid else list(known)
+    ids = [a.tid if a.tid.startswith("L") else int(a.tid)] if a.tid else list(known)
     for tid in ids:
         try:
             if a.analysis:
