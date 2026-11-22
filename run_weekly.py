@@ -73,22 +73,42 @@ def main():
         send_preview(slides, caption, publish_key=out.name)
 
     if a.spotlight and deck:
-        render_spotlight(view, deck, ROOT / "output" / f"{year}-W{week:02d}-lente", a.handle, cards=cards,
-                         why=f"Ha vinto il torneo più grande della settimana: <b>1° su {deck['players']} giocatori</b>.")
-        # altri mazzi: i più presenti nelle top 8, escluso quello già raccontato
-        others = [d for d in sorted(report.decks, key=lambda d: d.top8_share, reverse=True)
-                  if d.name != deck["name"] and d.tier and d.best_list][:a.spotlight_extra]
-        for i, d in enumerate(others, 2):
+        # Mazzi già raccontati nelle ultime 4 settimane (data/lente_fatti.json): si saltano, anche nelle varianti
+        # con lo stesso Pokémon principale (Dragapult → anche Dragapult Dudunsparce).
+        done = recent_spotlights()
+        fresh = lambda name: name.split()[0].lower() not in done
+        n = 1
+        if fresh(deck["name"]):
+            render_spotlight(view, deck, ROOT / "output" / f"{year}-W{week:02d}-lente", a.handle, cards=cards,
+                             why=f"Ha vinto il torneo più grande della settimana: <b>1° su {deck['players']} giocatori</b>.")
+            n = 2
+        else:
+            print(f"  Mazzo sotto la lente: {deck['name']} già raccontato di recente, passo al successivo")
+        ranked = sorted(report.decks, key=lambda d: d.top8_share, reverse=True)
+        others = [d for d in ranked if d.name != deck["name"] and d.tier and d.best_list and fresh(d.name)]
+        for d in others[:a.spotlight_extra + (2 - n)]:
             try:
                 cards = resolve_decklist(d.best_list["decklist"], ROOT / "cache")
                 dk = build_deck(d.best_list, cards)
-                rank = sorted(report.decks, key=lambda x: x.top8_share, reverse=True).index(d) + 1
+                rank = ranked.index(d) + 1
                 why = (f"Tier {d.tier}: <b>{d.top8} posti in top 8</b> questa settimana, "
                        f"{'il dato più alto' if rank == 1 else f'il {rank}° dato più alto'} del meta.")
-                render_spotlight(view, dk, ROOT / "output" / f"{year}-W{week:02d}-lente{i}", a.handle,
-                                 why=why, cards=cards)
+                out_dir = ROOT / "output" / (f"{year}-W{week:02d}-lente" + ("" if n == 1 else str(n)))
+                render_spotlight(view, dk, out_dir, a.handle, why=why, cards=cards)
+                n += 1
             except Exception as e:
                 print(f"  Spotlight {d.name} saltato: {e}")
+
+
+def recent_spotlights(days: int = 28) -> set[str]:
+    """Prima parola dei mazzi usciti come «Mazzo sotto la lente» negli ultimi `days` giorni."""
+    import datetime as dt
+    f = ROOT / "data" / "lente_fatti.json"
+    if not f.exists():
+        return set()
+    today = dt.date.today()
+    return {e["deck"].split()[0].lower() for e in json.loads(f.read_text(encoding="utf-8"))
+            if (today - dt.date.fromisoformat(e["date"])).days <= days}
 
 
 def render_spotlight(view: dict, deck: dict, out: Path, handle: str, why: str = "", cards: list | None = None) -> None:
@@ -138,6 +158,7 @@ def render_spotlight(view: dict, deck: dict, out: Path, handle: str, why: str = 
         "Dati: Limitless TCG · immagini carte © Pokémon / Nintendo / Creatures / GAME FREAK", "",
         "#pokemontcg #pokemontcgitalia #ptcg #decklist #metagame #tcgitalia"])
     (out / "caption.txt").write_text(caption, encoding="utf-8")
+    (out / "deck.txt").write_text(sp.name, encoding="utf-8")   # per ricordarlo in data/lente_fatti.json
     print(f"Mazzo sotto la lente: {len(slides)} slide in {out}")
 
 

@@ -1,0 +1,56 @@
+{
+  "carte": [
+    {
+      "carta": "Talonflame ex",
+      "ruolo": "ATTACCANTE",
+      "perche": "Non serve evolverlo: se hai in gioco Mega Kangaskhan ex, dalla mano va dritto in panchina con la sua abilità. Attacca con 2 Energie Incolori: 150 danni e cerchi 2 carte nel mazzo."
+    },
+    {
+      "carta": "Mega Kangaskhan ex",
+      "ruolo": "MOTORE",
+      "perche": "4 copie, 300 PS. In posizione attiva pesca 2 carte una volta a turno, ed è il Pokémon Mega Incolore che serve a Talonflame ex per scendere in panchina dalla mano."
+    },
+    {
+      "carta": "Dusknoir",
+      "ruolo": "SUPPORTO",
+      "perche": "Una volta a turno mette 13 segnalini danno su un Pokémon avversario e va KO (l'avversario prende un premio). 150 di Talonflame più 130: 280. È un effetto, la Debolezza non conta."
+    },
+    {
+      "carta": "Ignition Energy",
+      "ruolo": "ENERGIA",
+      "perche": "4 copie, unica Energia della lista. Su un Pokémon evoluto come Talonflame ex vale 3 Energie Incolori, su un Base una sola. Si scarta a fine turno: ogni attacco ne vuole una nuova."
+    },
+    {
+      "carta": "Bloodmoon Ursaluna ex",
+      "ruolo": "TECH",
+      "perche": "Il suo attacco da 240 costa un'Energia in meno per ogni premio preso dall'avversario. Dopo 4 premi basta una sola Energia: i KO di Dusknoir lo rendono più economico."
+    },
+    {
+      "carta": "Prime Catcher",
+      "ruolo": "ASSO TATTICO",
+      "perche": "Porti in attivo un Pokémon dalla panchina avversaria e scambi il tuo attivo con uno della tua panchina: sceglie il bersaglio e mette in attacco Talonflame ex nello stesso momento."
+    }
+  ],
+  "piano": [
+    {
+      "fase": "Primi turni",
+      "testo": "Mega Kangaskhan ex in attivo pesca 2 carte a turno. Duskull in panchina con Buddy-Buddy Poffin o Dawn. Latias ex toglie la ritirata ai tuoi Pokémon Base."
+    },
+    {
+      "fase": "Metà partita",
+      "testo": "Hilda cerca Talonflame ex e l'Energia: scende in panchina dalla mano, Kangaskhan si ritira gratis (Latias ex) e Talonflame fa 150, più i 130 di Dusknoir."
+    },
+    {
+      "fase": "Chiusura",
+      "testo": "Con 3 premi o meno all'avversario, Special Red Card gli lascia 3 carte in mano. Dopo 4 premi presi da lui, Bloodmoon Ursaluna ex fa 240 con una sola Energia."
+    }
+  ],
+  "forza": [
+    "Un attaccante da 280 PS senza evolvere",
+    "Talonflame più Dusknoir: 280 in un turno"
+  ],
+  "occhio": [
+    "Ogni Dusknoir che esplode è un premio regalato",
+    "Senza Kangaskhan in gioco Talonflame non scende"
+  ]
+}

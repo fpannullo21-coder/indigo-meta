@@ -12,7 +12,7 @@ on:                 # avviato all'orario giusto dal «pubblicatore sempre acceso
         default: false
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -76,6 +76,20 @@ jobs:
           KEY="${{ steps.make.outputs.key }}"
           ARGS="--dir _site/$KEY --base-url ${{ steps.deployment.outputs.page_url }}$KEY"
           if [ "$PUBLISH" = "true" ]; then python publish.py $ARGS; else python publish.py $ARGS --dry-run; python tg_preview.py "_site/$KEY" --button; fi
+      - name: Ricorda il mazzo raccontato (per non ripeterlo)
+        if: steps.make.outputs.key != '' && (github.event_name == 'schedule' || inputs.publish == true)
+        run: |
+          F="_site/${{ steps.make.outputs.key }}/deck.txt"
+          [ -f "$F" ] || exit 0
+          python - "$(cat "$F")" <<'PY'
+          import json, sys, datetime as dt, pathlib
+          p = pathlib.Path("data/lente_fatti.json")
+          h = json.loads(p.read_text()) if p.exists() else []
+          h.append({"deck": sys.argv[1], "date": dt.date.today().isoformat()})
+          p.write_text(json.dumps(h, ensure_ascii=False, indent=1) + "\n")
+          PY
+          git config user.name "indigo-meta-bot"; git config user.email "actions@github.com"
+          git add data/lente_fatti.json && git commit -qm "Mazzo sotto la lente: $(cat "$F")" && git pull -q --rebase && git push -q || echo "Storico non salvato"
       - name: Salva slide e caption
         if: steps.make.outputs.key != ''
         uses: actions/upload-artifact@v4

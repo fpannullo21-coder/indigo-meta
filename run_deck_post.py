@@ -20,9 +20,33 @@ ROOT = Path(__file__).resolve().parent
 CATEGORY = "TCG Masters"
 
 
+def online_list(src: dict):
+    """{"online": "Talonflame Dusknoir", "year": 2026, "week": 46}: la lista migliore del mazzo nei tornei
+    online di Play Limitless di quella settimana (la stessa che userebbe il Meta Report)."""
+    from indigo_meta.limitless import Limitless
+    from indigo_meta.metrics import build_report
+    r = build_report(Limitless(ROOT / "cache"), src["year"], src["week"], min_players=src.get("min_players", 32))
+    d = next(x for x in r.decks if x.name == src["online"])
+    bl = d.best_list
+    cards = resolve_decklist(bl["decklist"], ROOT / "cache")
+    deck = build_deck(bl, cards)
+    deck["kicker"] = f"{bl['placing']}° posto su {bl['players']} · torneo online Play Limitless · {CATEGORY}"
+    return deck, cards
+
+
 def main(cfg_path: str) -> Path:
     cfg = json.loads(Path(cfg_path).read_text(encoding="utf-8"))
     src = cfg["lista"]
+    if "online" in src:                                  # lista dai tornei online: la migliore del mazzo nella settimana
+        deck, cards = online_list(src)
+        an = analysis(deck, cards, key=cfg["analisi"], only_key=True)
+        if not an:
+            sys.exit(f"Manca l'analisi data/spotlight/{cfg['analisi']}.json")
+        out = ROOT / "output" / cfg["key"]
+        slides = render_post(out, cfg["cover"], deck, an, cfg.get("handle", "@indigo.meta"), cfg.get("brand_right", ""))
+        (out / "caption.txt").write_text(cfg["caption"], encoding="utf-8")
+        print(f"{cfg['key']}: {len(slides)} slide in {out}")
+        return out
     m = load(src["tid"], ROOT / "cache", top_n=max(8, src["place"]), lists=max(8, src["place"]))
     p = next(x for x in m.top if x.place == src["place"])
     cards = resolve_decklist(p.decklist, ROOT / "cache")

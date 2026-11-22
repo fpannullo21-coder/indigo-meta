@@ -102,6 +102,8 @@ def main():
                 dst = ROOT / "_site" / key
                 to_jpeg(sorted(src.glob("slide_*.png")), dst)
                 shutil.copy(src / "caption.txt", dst / "caption.txt")
+                if (src / "deck.txt").exists():          # Mazzo sotto la lente: quale mazzo (per non ripeterlo)
+                    shutil.copy(src / "deck.txt", dst / "deck.txt")
                 (ROOT / "_site" / "index.html").write_text("<!doctype html><title>Indigo Meta</title><p>Indigo Meta</p>")
                 print(f"Pronto: {key} ({len(list(dst.glob('*.jpg')))} slide)")
             else:
