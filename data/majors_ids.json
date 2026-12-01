@@ -66,5 +66,15 @@
   "top8_done": true,
   "champions_done": true,
   "top8_at": "2026-11-22T20:01:00Z"
+ },
+ {
+  "tid": 586,
+  "name": "Regional Stuttgart",
+  "date": "2026-11-28",
+  "cc": "DE",
+  "players": 2698,
+  "top8_done": true,
+  "champions_done": true,
+  "top8_at": "2026-12-01T07:30:00Z"
  }
 ]
