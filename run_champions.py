@@ -48,7 +48,9 @@ def get_major(tid):
     return load(int(tid), ROOT / "cache", lists=8)
 
 
-def build(tid, out_root: Path, cc: str = "", top8_only: bool = False) -> Path:
+def build(tid, out_root: Path, cc: str = "", top8_only: bool = False, headline: str = "") -> Path:
+    """headline: titolo di copertina al posto del nome del torneo (es. «Slowking vince il Regional di Stoccarda»);
+    la parola prima di « vince » diventa evidenziata."""
     m = get_major(tid)
     venue = {"cc": cc, "flag": flag(cc), "country": country(cc) if cc else ""}
     c = m.top[0]
@@ -78,12 +80,14 @@ def build(tid, out_root: Path, cc: str = "", top8_only: bool = False) -> Path:
     html = env.get_template("champions.html.j2").render(champ_card=deck_hero(m.top[0].deck) if m.top else None,
         m=m, decks=decks, deck_counts=deck_counts, italians=italians, swiss=swiss, date_it=date_it(m.date),
         num=num, brand_right=(m.name.upper()[:24] + (" " + venue["flag"] if venue["flag"] else "")), venue=venue,
-        category=CATEGORY, only_top8=top8_only, n_slides=2 if top8_only else 2 + len(decks))
+        category=CATEGORY, only_top8=top8_only, n_slides=2 if top8_only else 2 + len(decks),
+        headline=headline.split(" vince ", 1) if " vince " in headline else ([headline] if headline else None))
     (out / "champions.html").write_text(html, encoding="utf-8")
     slides = render_png(out / "champions.html", out)
 
     where = f" {venue['flag']} {venue['country']}" if venue["flag"] else ""
-    lines = [f"🏆 I MAZZI DEI CAMPIONI · {m.name}{where} ({date_it(m.date)}) · {CATEGORY}", "",
+    lines = ([f"🏆 {headline.upper()}!", ""] if headline else []) + [
+             f"🏆 I MAZZI DEI CAMPIONI · {m.name}{where} ({date_it(m.date)}) · {CATEGORY}", "",
              f"{num(m.players)} giocatori nella categoria {CATEGORY}. Ha vinto {c.name} {c.flag} con {c.deck}, record {c.record}.", ""]
     if c.path:
         verb = {"V": "battuto", "S": "perso contro", "P": "pareggio con"}
@@ -93,6 +97,9 @@ def build(tid, out_root: Path, cc: str = "", top8_only: bool = False) -> Path:
         lines.append(f"🇮🇹 Grande risultato per {p.name}: {'top 4' if p.place <= 4 else 'top 8'} con {p.deck}!")
     if italians:
         lines.append("")
+    fam = Counter(p.deck.split()[0] for p in m.top).most_common(1)
+    if fam and fam[0][1] >= 3 and fam[0][0] != c.deck.split()[0]:
+        lines += [f"📊 {fam[0][0]} piazza {fam[0][1]} liste su {len(m.top)} in top {len(m.top)}, ma il titolo va a {c.deck}.", ""]
     lines += ["Nelle slide le liste di tutta la top 8, carta per carta. Salvale per il prossimo torneo 📌", "",
               "Dati: Limitless TCG · RK9 · immagini carte © Pokémon / Nintendo / Creatures / GAME FREAK", "",
               "#pokemontcg #pokemontcgitalia #ptcg #regionals #decklist #tcgitalia"]
@@ -180,6 +187,7 @@ def main():
     ap.add_argument("--cc", default="", help="paese della sede, se il torneo non è in majors_ids.json")
     ap.add_argument("--analysis", action="store_true", help="«Il mazzo del campione»: analisi della lista vincente")
     ap.add_argument("--top8-only", action="store_true", help="solo copertina e top 8 (risultati a caldo)")
+    ap.add_argument("--headline", default="", help="titolo di copertina, es. «Slowking vince il Regional di Stoccarda»")
     a = ap.parse_args()
     known = {e["tid"]: e.get("cc", "") for e in json.loads((ROOT / "data" / "majors_ids.json").read_text())}
     ids = [a.tid if a.tid.startswith("L") else int(a.tid)] if a.tid else list(known)
@@ -188,7 +196,7 @@ def main():
             if a.analysis:
                 build_analysis(tid, ROOT / "output", known.get(tid, "") or a.cc)
             else:
-                build(tid, ROOT / "output", known.get(tid, "") or a.cc, top8_only=a.top8_only)
+                build(tid, ROOT / "output", known.get(tid, "") or a.cc, top8_only=a.top8_only, headline=a.headline)
         except Exception as e:
             print(f"  Torneo {tid} saltato: {e}")
 

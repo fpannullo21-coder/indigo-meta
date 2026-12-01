@@ -1,0 +1,79 @@
+name: Indigo Meta – mazzi dei campioni su richiesta
+
+on:
+  workflow_dispatch:
+    inputs:
+      tid:
+        description: "Id del torneo su limitlesstcg.com (es. 586)"
+        required: true
+      key:
+        description: "Nome del post in coda (es. campioni-stuttgart)"
+        required: true
+      headline:
+        description: "Titolo di copertina (es. Slowking vince il Regional di Stoccarda). Vuoto = nome del torneo"
+        required: false
+      at:
+        description: "Orario di oggi, ora italiana (es. 18:30). Vuoto = lascia l'orario in coda"
+        required: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dipendenze
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-color-emoji
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: limitless-${{ github.run_id }}
+          restore-keys: limitless-
+      - name: Prepara il post
+        env:
+          TID: ${{ inputs.tid }}
+          KEY: ${{ inputs.key }}
+          HEADLINE: ${{ inputs.headline }}
+          AT: ${{ inputs.at }}
+        run: python tools/champions_now.py --tid "$TID" --key "$KEY" --headline "$HEADLINE" --at "$AT"
+      - name: Conserva i post già in coda sul sito
+        run: python keep_site.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Pubblica le immagini su GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Anteprima su Telegram (con il pulsante Pubblica)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          KEY: ${{ inputs.key }}
+          AT: ${{ inputs.at }}
+        run: python tools/champions_now.py --tid 0 --key "$KEY" --at "$AT" --preview
+      - name: Salva la coda
+        run: |
+          git config user.name "indigo-meta-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add queue.json
+          git commit -m "Mazzi dei campioni su richiesta: ${{ inputs.key }} in coda" || exit 0
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
