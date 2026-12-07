@@ -76,5 +76,15 @@
   "top8_done": true,
   "champions_done": true,
   "top8_at": "2026-12-01T07:30:00Z"
+ },
+ {
+  "tid": 587,
+  "name": "Regional Las Vegas, NV",
+  "date": "2026-12-04",
+  "cc": "US",
+  "players": 2876,
+  "top8_done": true,
+  "champions_done": true,
+  "top8_at": "2026-12-07T22:01:00Z"
  }
 ]

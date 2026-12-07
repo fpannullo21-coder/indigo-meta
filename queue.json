@@ -115,9 +115,14 @@
   "nota": "sab 18:30"
  },
  {
+  "at": "2026-12-07T22:01:00Z",
+  "key": "top8-las-vegas-nv",
+  "nota": "top 8 in diretta"
+ },
+ {
   "at": "2026-12-08T17:30:00Z",
-  "key": "campioni-baltimore",
-  "nota": "mar 18:30"
+  "key": "campioni-las-vegas-nv",
+  "nota": "campioni del major"
  },
  {
   "at": "2026-12-09T17:30:00Z",
@@ -128,5 +133,10 @@
   "at": "2026-12-12T17:30:00Z",
   "key": "campioni-puebla",
   "nota": "Sat 18:30 (spostato)"
+ },
+ {
+  "at": "2026-12-15T17:30:00Z",
+  "key": "campioni-baltimore",
+  "nota": "Tue 18:30 (spostato)"
  }
 ]
